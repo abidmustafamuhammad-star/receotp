@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard — RecéOTP</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1c1c1c;
+  --red:#e63946;--red2:#c1121f;--red-glow:rgba(230,57,70,0.15);
+  --green:#22c55e;--green-glow:rgba(34,197,94,0.12);
+  --yellow:#f59e0b;
+  --text:#f0f0f0;--muted:#888;--muted2:#555;--border:rgba(255,255,255,0.07);
+  --card:rgba(255,255,255,0.04);
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");opacity:.35;pointer-events:none;z-index:0}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform .3s}
+.sidebar-logo{padding:1.5rem;border-bottom:1px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-0.03em}
+.logo span{color:var(--red)}
+.sidebar-user{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;flex-shrink:0}
+.user-info{overflow:hidden}
+.user-name{font-size:.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bal{font-size:.75rem;color:var(--green);font-weight:500}
+nav.sidebar-nav{flex:1;padding:.75rem 0;overflow-y:auto}
+.nav-label{padding:.4rem 1.2rem;font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-top:.5rem}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.2rem;color:var(--muted);text-decoration:none;font-size:.875rem;cursor:pointer;transition:all .2s;border:none;background:none;width:100%;text-align:left;border-radius:0}
+.nav-item:hover{color:var(--text);background:var(--card)}
+.nav-item.active{color:var(--text);background:rgba(230,57,70,.1);border-right:2px solid var(--red)}
+.nav-item .icon{width:18px;text-align:center;font-size:1rem}
+.sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+.btn-logout{width:100%;padding:.6rem;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.83rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-logout:hover{border-color:rgba(230,57,70,.4);color:var(--red)}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;min-height:100vh;position:relative;z-index:1}
+.topbar{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,8,0.8);backdrop-filter:blur(10px);position:sticky;top:0;z-index:40}
+.topbar h1{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:.75rem}
+.badge-online{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(34,197,94,.5)}
+.content{padding:1.5rem}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.card-label{font-size:.75rem;color:var(--muted);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.6rem}
+.card-val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700}
+.card-val.green{color:var(--green)}
+.card-val.red{color:var(--red)}
+.card-sub{font-size:.75rem;color:var(--muted);margin-top:.3rem}
+
+/* PANELS */
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:1.5rem;overflow:hidden}
+.panel-header{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700}
+.panel-body{padding:1.2rem}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:500;cursor:pointer;transition:all .2s;border:none}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red2)}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2)}
+.btn-sm{padding:.35rem .75rem;font-size:.78rem}
+.btn-green{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.btn-green:hover{background:rgba(34,197,94,.2)}
+.btn-yellow{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+.btn-yellow:hover{background:rgba(245,158,11,.18)}
+.btn-danger{background:rgba(230,57,70,.12);color:var(--red);border:1px solid rgba(230,57,70,.25)}
+.btn-danger:hover{background:rgba(230,57,70,.18)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* FORM */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.form-group input,.form-group select{width:100%;padding:.65rem .9rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.875rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:rgba(230,57,70,.5)}
+.form-group select option{background:var(--bg3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-msg{font-size:.82rem;padding:.6rem .9rem;border-radius:6px;margin-bottom:1rem;display:none}
+.form-msg.err{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.25);color:#ff6b6b;display:block}
+.form-msg.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#4ade80;display:block}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{text-align:left;padding:.6rem .8rem;color:var(--muted);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:.7rem .8rem;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--card)}
+.status-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:100px;font-size:.72rem;font-weight:600}
+.status-active{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+.status-received{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.status-completed{background:rgba(99,102,241,.1);color:#818cf8;border:1px solid rgba(99,102,241,.2)}
+.status-canceled{background:rgba(230,57,70,.1);color:var(--red);border:1px solid rgba(230,57,70,.2)}
+.status-pending{background:rgba(245,158,11,.08);color:var(--yellow);border:1px solid rgba(245,158,11,.15)}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:.875rem}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem}
+
+/* OTP BOX */
+.otp-box{background:var(--bg3);border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:1.2rem;text-align:center;margin-top:1rem}
+.otp-code{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--green);letter-spacing:.1em}
+.otp-msg{font-size:.8rem;color:var(--muted);margin-top:.4rem}
+
+/* QR BOX */
+.qr-box{text-align:center;padding:1rem}
+.qr-box img{width:180px;height:180px;border-radius:12px;border:3px solid var(--border)}
+.qr-info{margin-top:.75rem}
+.qr-amount{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:var(--green)}
+.qr-label{font-size:.78rem;color:var(--muted);margin-bottom:.3rem}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.5rem;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:.3rem}
+.modal-close:hover{color:var(--text)}
+.modal h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.2rem}
+
+/* COUNTDOWN */
+.countdown{font-size:.78rem;color:var(--muted);margin-top:.3rem}
+.countdown.warn{color:var(--red)}
+
+/* TABS */
+.tab-group{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.tab-btn{padding:.4rem .9rem;border-radius:6px;font-size:.8rem;font-weight:500;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);transition:all .2s}
+.tab-btn.active{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* MOBILE */
+.menu-toggle{display:none;background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;padding:.3rem}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .menu-toggle{display:block}
+  .form-row{grid-template-columns:1fr}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49}
+  .sidebar-overlay.show{display:block}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sideOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><div class="logo">Recé<span>OTP</span></div></div>
+  <div class="sidebar-user">
+    <div class="avatar" id="sideAvatar">?</div>
+    <div class="user-info">
+      <div class="user-name" id="sideUsername">Loading...</div>
+      <div class="user-bal" id="sideBal">Rp 0</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Menu</div>
+    <button class="nav-item active" onclick="showPage('home')"><span class="icon">🏠</span> Dashboard</button>
+    <button class="nav-item" onclick="showPage('buy')"><span class="icon">📱</span> Beli Nomor</button>
+    <button class="nav-item" onclick="showPage('active')"><span class="icon">⚡</span> Order Aktif</button>
+    <div class="nav-label">Akun</div>
+    <button class="nav-item" onclick="showPage('deposit')"><span class="icon">💳</span> Top Up Saldo</button>
+    <button class="nav-item" onclick="showPage('history')"><span class="icon">📋</span> Riwayat</button>
+    <button class="nav-item" onclick="showPage('testi')"><span class="icon">⭐</span> Testimoni</button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn-logout" onclick="doLogout()">🚪 Keluar</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="badge-online"></div>
+      <span style="font-size:.8rem;color:var(--muted)" id="topUsername">...</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME PAGE -->
+    <div id="page-home">
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-label">Saldo Kamu</div>
+          <div class="card-val green" id="balCard">Rp 0</div>
+          <div class="card-sub">Siap digunakan</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Total Order</div>
+          <div class="card-val" id="totalOrderCard">0</div>
+          <div class="card-sub">Semua waktu</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Order Aktif</div>
+          <div class="card-val yellow" id="activeOrderCard">0</div>
+          <div class="card-sub">Menunggu OTP</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Total Deposit</div>
+          <div class="card-val" id="totalDepCard">Rp 0</div>
+          <div class="card-sub">Berhasil masuk</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">🕐 Transaksi Terbaru</span><button class="btn btn-ghost btn-sm" onclick="showPage('history')">Lihat Semua</button></div>
+        <div class="panel-body" id="recentTx"><div class="empty"><div class="empty-icon">📭</div>Belum ada transaksi</div></div>
+      </div>
+    </div>
+
+    <!-- BUY PAGE -->
+    <div id="page-buy" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">🔍 Cari Nomor Virtual</span></div>
+        <div class="panel-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Negara</label>
+              <select id="countrySelect" onchange="loadServices()"><option value="">Pilih Negara...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Platform / Layanan</label>
+              <select id="serviceSelect" onchange="loadProducts()"><option value="">Pilih Platform...</option></select>
+            </div>
+          </div>
+          <div id="buyMsg" class="form-msg"></div>
+        </div>
+      </div>
+      <div id="productsPanel" style="display:none">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">📦 Pilih Produk</span><span style="font-size:.78rem;color:var(--muted)" id="productCount"></span></div>
+          <div class="panel-body">
+            <div id="productsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE ORDERS PAGE -->
+    <div id="page-active" style="display:none">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">⚡ Order Aktif</span>
+          <button class="btn btn-ghost btn-sm" onclick="loadActiveOrders()">🔄 Refresh</button>
+        </div>
+        <div class="panel-body" id="activeOrdersList">
+          <div class="empty"><div class="empty-icon">✨</div>Tidak ada order aktif</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT PAGE -->
+    <div id="page-deposit" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">💳 Top Up Saldo</span></div>
+        <div class="panel-body">
+          <div id="depMsg" class="form-msg"></div>
+          <div class="form-group"><label>Nominal (Rp)</label><input id="depAmount" type="number" placeholder="Contoh: 50000" min="10000"/></div>
+          <div class="form-group">
+            <label>Metode Pembayaran</label>
+            <select id="depMethod">
+              <option value="qris">QRIS (Semua E-Wallet & M-Banking)</option>
+              <option value="bni_va">Virtual Account BNI</option>
+              <option value="bri_va">Virtual Account BRI</option>
+              <option value="cimb_niaga_va">Virtual Account CIMB Niaga</option>
+              <option value="permata_va">Virtual Account Permata</option>
+              <option value="maybank_va">Virtual Account Maybank</option>
+              <option value="bca_va">Virtual Account BCA (via Sampoerna)</option>
+            </select>
+          </div>
+          <button class="btn btn-red" onclick="createDeposit()" style="width:100%;justify-content:center;padding:.7rem">Buat Pembayaran</button>
+        </div>
+      </div>
+      <div id="depResultPanel" style="display:none">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">📝 Detail Pembayaran</span></div>
+          <div class="panel-body" id="depResult"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div id="page-history" style="display:none">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">📋 Riwayat Transaksi</span>
+          <div class="tab-group" style="margin:0">
+            <button class="tab-btn active" onclick="filterTx('all',this)">Semua</button>
+            <button class="tab-btn" onclick="filterTx('order',this)">Order</button>
+            <button class="tab-btn" onclick="filterTx('deposit',this)">Deposit</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Waktu</th><th>Tipe</th><th>Detail</th><th>Nominal</th><th>Status</th></tr></thead>
+            <tbody id="txTable"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Memuat...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTI PAGE -->
+    <div id="page-testi" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">⭐ Kirim Testimoni</span></div>
+        <div class="panel-body">
+          <div id="testiMsg" class="form-msg"></div>
+          <div class="form-group"><label>Rating</label>
+            <select id="testiRating"><option value="5">⭐⭐⭐⭐⭐ (5 Bintang)</option><option value="4">⭐⭐⭐⭐ (4 Bintang)</option><option value="3">⭐⭐⭐ (3 Bintang)</option><option value="2">⭐⭐ (2 Bintang)</option><option value="1">⭐ (1 Bintang)</option></select>
+          </div>
+          <div class="form-group"><label>Pesan</label><input id="testiMsg2" type="text" placeholder="Bagikan pengalamanmu menggunakan RecéOTP..."/></div>
+          <button class="btn btn-red" onclick="sendTesti()" style="width:100%;justify-content:center;padding:.7rem">Kirim Testimoni</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:1.5rem">
+        <div class="panel-header"><span class="panel-title">💬 Testimoni Pengguna</span></div>
+        <div class="panel-body" id="testiList"><div class="empty">Memuat...</div></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ORDER MODAL -->
+<div class="overlay" id="orderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOrderModal()">✕</button>
+    <h3>📱 Detail Order</h3>
+    <div id="orderModalContent"></div>
+  </div>
+</div>
+
+<script>
+let currentUser=null;
+let allTx=[];
+let countries=[];
+let activePollers={};
+
+// ========== INIT ==========
+async function init(){
+  const r=await fetch('/api/auth/me');
+  const d=await r.json();
+  if(!d.success){location.href='/';return;}
+  if(d.data.role==='owner'){location.href='/admin.html';return;}
+  currentUser=d.data;
+  document.getElementById('sideAvatar').textContent=d.data.username[0].toUpperCase();
+  document.getElementById('sideUsername').textContent=d.data.username;
+  document.getElementById('topUsername').textContent=d.data.username;
+  updateBalance(d.data.balance);
+  loadDashboard();
+  loadCountries();
+}
+
+function updateBalance(bal){
+  const fmt='Rp '+parseInt(bal).toLocaleString('id-ID');
+  document.getElementById('sideBal').textContent=fmt;
+  document.getElementById('balCard').textContent=fmt;
+}
+
+// ========== PAGES ==========
+function showPage(name){
+  document.querySelectorAll('[id^="page-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`page-${name}`).style.display='block';
+  const titles={home:'Dashboard',buy:'Beli Nomor',active:'Order Aktif',deposit:'Top Up Saldo',history:'Riwayat',testi:'Testimoni'};
+  document.getElementById('pageTitle').textContent=titles[name]||name;
+  event?.target?.closest('.nav-item')?.classList.add('active');
+  closeSidebar();
+  if(name==='buy'&&!countries.length)loadCountries();
+  if(name==='active')loadActiveOrders();
+  if(name==='history')loadHistory();
+  if(name==='testi')loadTesti();
+}
+
+// ========== DASHBOARD ==========
+async function loadDashboard(){
+  const r=await fetch('/api/transactions');
+  const d=await r.json();
+  if(!d.success)return;
+  allTx=d.data;
+  const orders=d.data.filter(t=>t.type==='order');
+  const active=d.data.filter(t=>t.type==='order'&&['ACTIVE','OTP_RECEIVED'].includes(t.status));
+  const depTotal=d.data.filter(t=>t.type==='deposit'&&t.status==='completed').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('totalOrderCard').textContent=orders.length;
+  document.getElementById('activeOrderCard').textContent=active.length;
+  document.getElementById('totalDepCard').textContent='Rp '+depTotal.toLocaleString('id-ID');
+  const recent=d.data.slice(0,5);
+  if(!recent.length){document.getElementById('recentTx').innerHTML='<div class="empty"><div class="empty-icon">📭</div>Belum ada transaksi</div>';return;}
+  document.getElementById('recentTx').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Tipe</th><th>Detail</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${recent.map(renderTxRow).join('')}</tbody></table></div>`;
+}
+
+// ========== CATALOG ==========
+async function loadCountries(){
+  const r=await fetch('/api/catalog/countries');
+  const d=await r.json();
+  if(!d.success)return;
+  countries=d.data.filter(c=>c.active);
+  const sel=document.getElementById('countrySelect');
+  sel.innerHTML='<option value="">Pilih Negara...</option>'+countries.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+}
+
+async function loadServices(){
+  const cid=document.getElementById('countrySelect').value;
+  const sel=document.getElementById('serviceSelect');
+  if(!cid){sel.innerHTML='<option value="">Pilih Platform...</option>';document.getElementById('productsPanel').style.display='none';return;}
+  sel.innerHTML='<option value="">Loading...</option>';
+  const r=await fetch(`/api/catalog/services?country_id=${cid}`);
+  const d=await r.json();
+  if(!d.success){sel.innerHTML='<option value="">Error</option>';return;}
+  const list=d.data.filter(s=>s.active);
+  sel.innerHTML='<option value="">Semua Platform</option>'+list.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  loadProducts();
+}
+
+async function loadProducts(){
+  const cid=document.getElementById('countrySelect').value;
+  const sid=document.getElementById('serviceSelect').value;
+  if(!cid){return;}
+  const msgEl=document.getElementById('buyMsg');
+  msgEl.className='form-msg';
+  const params=new URLSearchParams({limit:'200',sort:'price_asc'});
+  if(cid)params.append('country_id',cid);
+  if(sid)params.append('platform_id',sid);
+  const r=await fetch(`/api/catalog/products?${params}`);
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent='Gagal memuat produk.';return;}
+  const list=d.data.filter(p=>p.active&&p.available>0);
+  document.getElementById('productCount').textContent=`${list.length} produk tersedia`;
+  document.getElementById('productsPanel').style.display='block';
+  if(!list.length){document.getElementById('productsList').innerHTML='<div class="empty"><div class="empty-icon">😔</div>Tidak ada produk tersedia untuk filter ini</div>';return;}
+  document.getElementById('productsList').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Nama Produk</th><th>Stok</th><th>Harga</th><th>Aksi</th></tr></thead><tbody>${list.map(p=>`<tr><td><div style="font-weight:500">${p.name}</div></td><td><span style="color:var(--green);font-size:.8rem">${p.available} tersedia</span></td><td><span style="font-family:'Syne',sans-serif;font-weight:700">Rp ${p.price.toLocaleString('id-ID')}</span></td><td><button class="btn btn-red btn-sm" onclick="buyProduct(${p.id},'${p.name.replace(/'/g,"\\'")}',${p.price})">Beli</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ========== ORDER ==========
+async function buyProduct(productId,name,price){
+  if(!confirm(`Beli nomor virtual "${name}" seharga Rp ${price.toLocaleString('id-ID')}?\n\nSaldo kamu: Rp ${currentUser.balance.toLocaleString('id-ID')}`))return;
+  const msgEl=document.getElementById('buyMsg');
+  msgEl.className='form-msg ok';msgEl.textContent='⏳ Memproses order...';
+  const r=await fetch('/api/orders/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:productId})});
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent=d.error;return;}
+  currentUser.balance-=d.data.finalPrice;
+  updateBalance(currentUser.balance);
+  msgEl.className='form-msg ok';
+  msgEl.textContent=`✅ Order berhasil! Nomor: ${d.data.phone_number}`;
+  showOrderModal(d.data);
+  startPolling(d.data.id,d.data.txId,d.data.phone_number,d.data.productName);
+}
+
+function showOrderModal(order){
+  const modal=document.getElementById('orderModal');
+  const content=document.getElementById('orderModalContent');
+  const exp=new Date(order.expires_at);
+  content.innerHTML=`
+    <div class="panel-body" style="padding:0">
+      <div style="background:var(--bg3);border-radius:10px;padding:1rem;margin-bottom:1rem">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.3rem">NOMOR VIRTUAL</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:.05em">${order.phone_number}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:.3rem">${order.productName||'Virtual Number'}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">
+        <div style="background:var(--bg3);border-radius:8px;padding:.75rem">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">STATUS</div>
+          <div id="modalStatus"><span class="status-badge status-active">⏳ Menunggu OTP</span></div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:.75rem">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">BERAKHIR</div>
+          <div id="modalCountdown" class="countdown">${exp.toLocaleTimeString('id-ID')}</div>
+        </div>
+      </div>
+      <div id="modalOtp"></div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
+        <button class="btn btn-yellow btn-sm" onclick="resendOtp(${order.id},'${order.txId}')">🔄 Kirim Ulang SMS</button>
+        <button class="btn btn-green btn-sm" id="btnFinish" onclick="finishOrder(${order.id},'${order.txId}')" style="display:none">✅ Selesai</button>
+        <button class="btn btn-danger btn-sm" id="btnCancel" onclick="cancelOrder(${order.id},'${order.txId}')">❌ Batalkan</button>
+      </div>
+    </div>`;
+  modal.classList.add('show');
+  startCountdown('modalCountdown',exp);
+}
+
+function closeOrderModal(){
+  document.getElementById('orderModal').classList.remove('show');
+}
+
+function startPolling(smscodeId,txId,phone,name){
+  if(activePollers[smscodeId])clearInterval(activePollers[smscodeId]);
+  let tries=0;
+  const poll=setInterval(async()=>{
+    tries++;
+    if(tries>60){clearInterval(poll);delete activePollers[smscodeId];return;}
+    const r=await fetch(`/api/orders/${smscodeId}/status`);
+    const d=await r.json();
+    if(!d.success)return;
+    const status=d.data?.status;
+    if(status==='OTP_RECEIVED'){
+      clearInterval(poll);delete activePollers[smscodeId];
+      const otp=d.data.otp_code;
+      const msg=d.data.otp_message||'';
+      document.getElementById('modalStatus').innerHTML='<span class="status-badge status-received">✅ OTP Diterima</span>';
+      document.getElementById('modalOtp').innerHTML=`<div class="otp-box"><div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">KODE OTP</div><div class="otp-code">${otp}</div><div class="otp-msg">${msg}</div></div>`;
+      document.getElementById('btnFinish').style.display='inline-flex';
+      document.getElementById('btnCancel').style.display='none';
+    }
+    if(['COMPLETED','CANCELED','EXPIRED'].includes(status)){
+      clearInterval(poll);delete activePollers[smscodeId];
+    }
+  },5000);
+  activePollers[smscodeId]=poll;
+}
+
+async function resendOtp(smscodeId,txId){
+  const r=await fetch('/api/orders/resend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({smscodeOrderId:smscodeId})});
+  const d=await r.json();
+  alert(d.success?'✅ Permintaan kirim ulang berhasil dikirim.':'❌ Gagal: '+(d.error?.message||d.error||'Unknown'));
+}
+
+async function cancelOrder(smscodeId,txId){
+  if(!confirm('Batalkan order? Saldo akan dikembalikan.'))return;
+  const r=await fetch('/api/orders/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({smscodeOrderId:smscodeId,txId})});
+  const d=await r.json();
+  if(d.success){
+    alert('✅ Order dibatalkan. Saldo dikembalikan.');
+    closeOrderModal();
+    const me=await (await fetch('/api/auth/me')).json();
+    if(me.success){currentUser.balance=me.data.balance;updateBalance(me.data.balance);}
+    loadDashboard();
+  }else alert('❌ '+d.error);
+}
+
+async function finishOrder(smscodeId,txId){
+  const r=await fetch('/api/orders/finish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({smscodeOrderId:smscodeId,txId})});
+  const d=await r.json();
+  if(d.success){alert('✅ Order selesai!');closeOrderModal();loadDashboard();}
+  else alert('❌ '+d.error);
+}
+
+// ========== ACTIVE ORDERS ==========
+async function loadActiveOrders(){
+  const r=await fetch('/api/transactions');
+  const d=await r.json();
+  if(!d.success)return;
+  const active=d.data.filter(t=>t.type==='order'&&['ACTIVE','OTP_RECEIVED'].includes(t.status));
+  const el=document.getElementById('activeOrdersList');
+  if(!active.length){el.innerHTML='<div class="empty"><div class="empty-icon">✨</div>Tidak ada order aktif</div>';return;}
+  el.innerHTML=active.map(t=>`
+    <div style="background:var(--bg3);border-radius:10px;padding:1rem;margin-bottom:.75rem;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+        <div>
+          <div style="font-weight:600;margin-bottom:.2rem">${t.productName}</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.1rem;letter-spacing:.05em">${t.phoneNumber}</div>
+          ${t.otpCode?`<div class="otp-box" style="margin-top:.75rem;text-align:left"><div style="font-size:.7rem;color:var(--muted)">OTP</div><div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--green)">${t.otpCode}</div><div style="font-size:.75rem;color:var(--muted)">${t.otpMessage||''}</div></div>`:'<div style="font-size:.8rem;color:var(--yellow);margin-top:.3rem">⏳ Menunggu OTP...</div>'}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end">
+          ${statusBadge(t.status)}
+          <div style="font-size:.75rem;color:var(--muted)">Exp: ${new Date(t.expiresAt).toLocaleTimeString('id-ID')}</div>
+          <div style="display:flex;gap:.4rem">
+            ${!t.otpCode?`<button class="btn btn-yellow btn-sm" onclick="resendOtp(${t.smscodeOrderId},'${t.id}')">🔄</button>`:''}
+            ${t.otpCode?`<button class="btn btn-green btn-sm" onclick="finishOrder(${t.smscodeOrderId},'${t.id}')">✅ Selesai</button>`:''}
+            ${!t.otpCode?`<button class="btn btn-danger btn-sm" onclick="cancelOrder(${t.smscodeOrderId},'${t.id}')">❌ Cancel</button>`:''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  // Start polling for active
+  active.filter(t=>t.status==='ACTIVE').forEach(t=>{
+    if(!activePollers[t.smscodeOrderId])startPolling(t.smscodeOrderId,t.id,t.phoneNumber,t.productName);
+  });
+}
+
+// ========== DEPOSIT ==========
+async function createDeposit(){
+  const amount=parseInt(document.getElementById('depAmount').value);
+  const method=document.getElementById('depMethod').value;
+  const msgEl=document.getElementById('depMsg');
+  if(!amount){msgEl.className='form-msg err';msgEl.textContent='Masukkan nominal deposit.';return;}
+  msgEl.className='form-msg ok';msgEl.textContent='⏳ Memproses...';
+  const r=await fetch('/api/deposit/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,method})});
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent=d.error;return;}
+  msgEl.className='form-msg';
+  document.getElementById('depResultPanel').style.display='block';
+  const tx=d.data;
+  const isQris=method==='qris';
+  const expTime=new Date(tx.expiresAt);
+  document.getElementById('depResult').innerHTML=`
+    ${isQris&&tx.qrImage?`<div class="qr-box"><div style="font-size:.75rem;color:var(--muted);margin-bottom:.75rem">SCAN QR CODE INI</div><img src="${tx.qrImage}" alt="QR Payment"/><div class="qr-info"><div class="qr-label">Total Pembayaran (termasuk biaya)</div><div class="qr-amount">Rp ${(tx.totalPayment||tx.amount).toLocaleString('id-ID')}</div><div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">Saldo yang masuk: Rp ${tx.amount.toLocaleString('id-ID')}</div></div></div>`:''}
+    ${!isQris?`<div style="background:var(--bg3);border-radius:10px;padding:1.2rem;margin-bottom:1rem"><div style="font-size:.75rem;color:var(--muted);margin-bottom:.3rem">NOMOR VIRTUAL ACCOUNT</div><div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;letter-spacing:.08em">${tx.paymentNumber||'-'}</div></div><div style="background:var(--bg3);border-radius:10px;padding:1rem;margin-bottom:1rem"><div style="font-size:.75rem;color:var(--muted);margin-bottom:.2rem">TOTAL BAYAR</div><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--green)">Rp ${(tx.totalPayment||tx.amount).toLocaleString('id-ID')}</div></div>`:''}
+    <div style="font-size:.78rem;color:var(--muted);margin:.75rem 0">Berlaku hingga: ${expTime.toLocaleString('id-ID')}</div>
+    <div id="depStatus" style="font-size:.83rem;color:var(--yellow)">⏳ Menunggu pembayaran...</div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:.75rem" onclick="checkDepStatus('${tx.id}')">🔄 Cek Status</button>
+  `;
+  // Auto poll deposit
+  let depTries=0;
+  const depPoll=setInterval(async()=>{
+    depTries++;
+    if(depTries>60){clearInterval(depPoll);return;}
+    const dr=await fetch(`/api/deposit/${tx.id}/status`);
+    const dd=await dr.json();
+    if(!dd.success)return;
+    if(dd.data.status==='completed'){
+      clearInterval(depPoll);
+      document.getElementById('depStatus').innerHTML='<span style="color:var(--green);font-weight:600">✅ Pembayaran berhasil! Saldo sudah ditambahkan.</span>';
+      const me=await(await fetch('/api/auth/me')).json();
+      if(me.success){currentUser.balance=me.data.balance;updateBalance(me.data.balance);}
+    }
+  },5000);
+}
+
+async function checkDepStatus(txId){
+  const r=await fetch(`/api/deposit/${txId}/status`);
+  const d=await r.json();
+  if(!d.success){alert('Error: '+d.error);return;}
+  const el=document.getElementById('depStatus');
+  if(d.data.status==='completed'){
+    el.innerHTML='<span style="color:var(--green);font-weight:600">✅ Pembayaran berhasil! Saldo sudah ditambahkan.</span>';
+    const me=await(await fetch('/api/auth/me')).json();
+    if(me.success){currentUser.balance=me.data.balance;updateBalance(me.data.balance);}
+  }else{
+    el.textContent='⏳ Pembayaran belum diterima. Status: '+d.data.status;
+  }
+}
+
+// ========== HISTORY ==========
+let txFilter='all';
+async function loadHistory(){
+  const r=await fetch('/api/transactions');
+  const d=await r.json();
+  if(!d.success)return;
+  allTx=d.data;
+  renderTxTable();
+}
+function filterTx(f,el){
+  txFilter=f;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderTxTable();
+}
+function renderTxTable(){
+  const data=txFilter==='all'?allTx:allTx.filter(t=>t.type===txFilter||t.type.startsWith(txFilter));
+  const tb=document.getElementById('txTable');
+  if(!data.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">Tidak ada data</td></tr>';return;}
+  tb.innerHTML=data.map(renderTxRow).join('');
+}
+function renderTxRow(t){
+  const typeMap={order:'📱 Order',deposit:'💳 Deposit',manual_add:'➕ Tambah Saldo',manual_deduct:'➖ Kurang Saldo',refund:'🔄 Refund'};
+  return `<tr>
+    <td style="font-size:.75rem;color:var(--muted)">${new Date(t.createdAt).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+    <td><span style="font-size:.8rem">${typeMap[t.type]||t.type}</span></td>
+    <td style="font-size:.8rem">${t.productName||t.phoneNumber||t.paymentMethod?.toUpperCase()||'-'}</td>
+    <td style="font-family:'Syne',sans-serif;font-weight:600">Rp ${t.amount.toLocaleString('id-ID')}</td>
+    <td>${statusBadge(t.status)}</td>
+  </tr>`;
+}
+
+// ========== TESTI ==========
+async function loadTesti(){
+  const r=await fetch('/api/testimonials');
+  const d=await r.json();
+  if(!d.success)return;
+  const el=document.getElementById('testiList');
+  if(!d.data.length){el.innerHTML='<div class="empty">Belum ada testimoni.</div>';return;}
+  el.innerHTML=d.data.map(t=>`<div style="background:var(--bg3);border-radius:8px;padding:.9rem;margin-bottom:.75rem"><div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem"><div style="width:30px;height:30px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700">${t.username[0].toUpperCase()}</div><div><div style="font-size:.85rem;font-weight:600">${t.username}</div><div style="font-size:.72rem;color:#f59e0b">${'⭐'.repeat(t.rating)}</div></div></div><div style="font-size:.83rem;color:var(--muted);font-style:italic">"${t.message}"</div><div style="font-size:.7rem;color:var(--muted2);margin-top:.4rem">${new Date(t.createdAt).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</div></div>`).join('');
+}
+
+async function sendTesti(){
+  const msg=document.getElementById('testiMsg2').value.trim();
+  const rating=document.getElementById('testiRating').value;
+  const msgEl=document.getElementById('testiMsg');
+  if(!msg){msgEl.className='form-msg err';msgEl.textContent='Isi pesan testimoni.';return;}
+  const r=await fetch('/api/testimonials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,rating})});
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent=d.error;return;}
+  msgEl.className='form-msg ok';msgEl.textContent='✅ Testimoni berhasil dikirim!';
+  document.getElementById('testiMsg2').value='';
+  loadTesti();
+}
+
+// ========== HELPERS ==========
+function statusBadge(s){
+  const map={
+    ACTIVE:'status-active',OTP_RECEIVED:'status-received',COMPLETED:'status-completed',
+    CANCELED:'status-canceled',EXPIRED:'status-canceled',pending:'status-pending',
+    completed:'status-received',manual_add:'status-received',manual_deduct:'status-canceled'
+  };
+  const labels={ACTIVE:'Aktif',OTP_RECEIVED:'OTP Masuk',COMPLETED:'Selesai',CANCELED:'Dibatalkan',EXPIRED:'Expired',pending:'Pending',completed:'Berhasil',manual_add:'Ditambah',manual_deduct:'Dikurangi'};
+  return `<span class="status-badge ${map[s]||'status-pending'}">${labels[s]||s}</span>`;
+}
+
+function startCountdown(elId,expDate){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  const interval=setInterval(()=>{
+    const now=new Date();
+    const diff=expDate-now;
+    if(diff<=0){el.textContent='Expired';el.classList.add('warn');clearInterval(interval);return;}
+    const m=Math.floor(diff/60000);const s=Math.floor((diff%60000)/1000);
+    el.textContent=`${m}:${String(s).padStart(2,'0')} tersisa`;
+    if(diff<60000)el.classList.add('warn');
+  },1000);
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sideOverlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sideOverlay').classList.remove('show');
+}
+async function doLogout(){
+  await fetch('/api/auth/logout',{method:'POST'});
+  location.href='/';
+}
+
+init();
+</script>
+</body>
+</html>

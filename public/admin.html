@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin Panel — RecéOTP</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1c1c1c;
+  --red:#e63946;--red2:#c1121f;--red-glow:rgba(230,57,70,0.15);
+  --green:#22c55e;--yellow:#f59e0b;--blue:#3b82f6;
+  --text:#f0f0f0;--muted:#888;--muted2:#555;--border:rgba(255,255,255,0.07);
+  --card:rgba(255,255,255,0.04);
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");opacity:.35;pointer-events:none;z-index:0}
+.sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sidebar-logo{padding:1.5rem;border-bottom:1px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-0.03em}
+.logo span{color:var(--red)}
+.owner-badge{display:inline-block;font-size:.65rem;background:rgba(230,57,70,.15);color:var(--red);border:1px solid rgba(230,57,70,.25);border-radius:4px;padding:.1rem .4rem;margin-left:.4rem;font-weight:600;letter-spacing:.05em;vertical-align:middle}
+nav.sidebar-nav{flex:1;padding:.75rem 0;overflow-y:auto}
+.nav-label{padding:.4rem 1.2rem;font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-top:.5rem}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.2rem;color:var(--muted);text-decoration:none;font-size:.875rem;cursor:pointer;transition:all .2s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{color:var(--text);background:var(--card)}
+.nav-item.active{color:var(--text);background:rgba(230,57,70,.1);border-right:2px solid var(--red)}
+.nav-item .icon{width:18px;text-align:center;font-size:1rem}
+.sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.5rem}
+.apiBal{font-size:.78rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.5rem .75rem;color:var(--muted)}
+.apiBal span{color:var(--green);font-weight:600}
+.btn-logout{width:100%;padding:.6rem;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.83rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-logout:hover{border-color:rgba(230,57,70,.4);color:var(--red)}
+.main{margin-left:240px;flex:1;min-height:100vh;position:relative;z-index:1}
+.topbar{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,8,0.8);backdrop-filter:blur(10px);position:sticky;top:0;z-index:40}
+.topbar h1{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.maintenance-indicator{display:flex;align-items:center;gap:.5rem;font-size:.8rem;padding:.3rem .75rem;border-radius:6px}
+.maintenance-indicator.on{background:rgba(230,57,70,.12);color:var(--red);border:1px solid rgba(230,57,70,.25)}
+.maintenance-indicator.off{background:rgba(34,197,94,.08);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.content{padding:1.5rem}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.card-label{font-size:.72rem;color:var(--muted);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.5rem}
+.card-val{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700}
+.card-val.green{color:var(--green)}.card-val.red{color:var(--red)}.card-val.yellow{color:var(--yellow)}.card-val.blue{color:var(--blue)}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:1.5rem;overflow:hidden}
+.panel-header{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.panel-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700}
+.panel-body{padding:1.2rem}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:500;cursor:pointer;transition:all .2s;border:none}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red2)}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{border-color:rgba(255,255,255,.2)}
+.btn-sm{padding:.35rem .75rem;font-size:.78rem}
+.btn-green{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}.btn-green:hover{background:rgba(34,197,94,.18)}
+.btn-yellow{background:rgba(245,158,11,.1);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}.btn-yellow:hover{background:rgba(245,158,11,.15)}
+.btn-danger{background:rgba(230,57,70,.1);color:var(--red);border:1px solid rgba(230,57,70,.2)}.btn-danger:hover{background:rgba(230,57,70,.15)}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.65rem .9rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.875rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(230,57,70,.5)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-msg{font-size:.82rem;padding:.6rem .9rem;border-radius:6px;margin-bottom:.75rem;display:none}
+.form-msg.err{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.25);color:#ff6b6b;display:block}
+.form-msg.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#4ade80;display:block}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{text-align:left;padding:.6rem .8rem;color:var(--muted);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:.7rem .8rem;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--card)}
+.status-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .6rem;border-radius:100px;font-size:.72rem;font-weight:600}
+.status-active{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+.status-received{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.status-completed{background:rgba(99,102,241,.1);color:#818cf8;border:1px solid rgba(99,102,241,.2)}
+.status-canceled{background:rgba(230,57,70,.1);color:var(--red);border:1px solid rgba(230,57,70,.2)}
+.status-pending{background:rgba(245,158,11,.08);color:var(--yellow);border:1px solid rgba(245,158,11,.15)}
+.toggle{position:relative;display:inline-block;width:44px;height:24px}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:var(--bg4);border-radius:24px;transition:.3s;border:1px solid var(--border)}
+.slider:before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:var(--muted);border-radius:50%;transition:.3s}
+input:checked+.slider{background:rgba(230,57,70,.3);border-color:rgba(230,57,70,.4)}
+input:checked+.slider:before{transform:translateX(20px);background:var(--red)}
+.empty{text-align:center;padding:2.5rem;color:var(--muted);font-size:.875rem}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo">Recé<span>OTP</span> <span class="owner-badge">OWNER</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Utama</div>
+    <button class="nav-item active" onclick="showPage('stats')"><span class="icon">📊</span> Statistik</button>
+    <button class="nav-item" onclick="showPage('users')"><span class="icon">👥</span> Manajemen User</button>
+    <button class="nav-item" onclick="showPage('transactions')"><span class="icon">💰</span> Semua Transaksi</button>
+    <div class="nav-label">Konfigurasi</div>
+    <button class="nav-item" onclick="showPage('settings')"><span class="icon">⚙️</span> Pengaturan</button>
+    <button class="nav-item" onclick="showPage('maintenance')"><span class="icon">🔧</span> Maintenance</button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="apiBal">Saldo smscode.gg: <span id="apiBalDisplay">...</span></div>
+    <button class="btn-logout" onclick="doLogout()">🚪 Keluar</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">Statistik</h1>
+    <div id="maintIndicator" class="maintenance-indicator off">🟢 Website Normal</div>
+  </div>
+  <div class="content">
+
+    <!-- STATS PAGE -->
+    <div id="page-stats">
+      <div class="cards-grid">
+        <div class="card"><div class="card-label">Total User</div><div class="card-val blue" id="statUsers">-</div></div>
+        <div class="card"><div class="card-label">Total Deposit</div><div class="card-val green" id="statDeposit">-</div></div>
+        <div class="card"><div class="card-label">Total Order</div><div class="card-val" id="statOrders">-</div></div>
+        <div class="card"><div class="card-label">Deposit Pending</div><div class="card-val yellow" id="statPending">-</div></div>
+        <div class="card"><div class="card-label">Markup Harga</div><div class="card-val red" id="statMarkup">-</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">🕐 Transaksi Terbaru</span><button class="btn btn-ghost btn-sm" onclick="showPage('transactions')">Lihat Semua</button></div>
+        <div class="panel-body" id="recentTxAdmin"><div class="empty">Memuat...</div></div>
+      </div>
+    </div>
+
+    <!-- USERS PAGE -->
+    <div id="page-users" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">👥 Daftar User</span><button class="btn btn-ghost btn-sm" onclick="loadUsers()">🔄 Refresh</button></div>
+        <div class="panel-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Username</th><th>Role</th><th>Saldo</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+            <tbody id="usersTable"><tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">Memuat...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- Balance Management -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">💰 Kelola Saldo User</span></div>
+        <div class="panel-body">
+          <div id="balMsg" class="form-msg"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Pilih User</label><select id="balUserId"><option value="">-- Pilih User --</option></select></div>
+            <div class="form-group"><label>Nominal (Rp)</label><input id="balAmount" type="number" placeholder="Contoh: 50000"/></div>
+          </div>
+          <div style="display:flex;gap:.75rem">
+            <button class="btn btn-green" onclick="manageBalance('add')">➕ Tambah Saldo</button>
+            <button class="btn btn-danger" onclick="manageBalance('deduct')">➖ Kurangi Saldo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS PAGE -->
+    <div id="page-transactions" style="display:none">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">💰 Semua Transaksi</span>
+          <button class="btn btn-ghost btn-sm" onclick="loadAdminTx()">🔄 Refresh</button>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Waktu</th><th>User</th><th>Tipe</th><th>Detail</th><th>Nominal</th><th>Status</th></tr></thead>
+            <tbody id="adminTxTable"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">Memuat...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-settings" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">⚙️ Pengaturan Sistem</span></div>
+        <div class="panel-body">
+          <div id="settingsMsg" class="form-msg"></div>
+          
+          <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+            <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:1rem;color:var(--muted)">📱 smscode.gg</div>
+            <div class="form-group"><label>API Key smscode.gg</label><input id="set_smscodeApiKey" type="password" placeholder="Bearer token smscode.gg"/></div>
+          </div>
+
+          <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+            <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:1rem;color:var(--muted)">💳 Pakasir Payment</div>
+            <div class="form-row">
+              <div class="form-group"><label>Pakasir Slug (Project)</label><input id="set_pakasirSlug" type="text" placeholder="contoh: receotp"/></div>
+              <div class="form-group"><label>Pakasir API Key</label><input id="set_pakasirApiKey" type="password" placeholder="API key dari Pakasir"/></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+            <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:1rem;color:var(--muted)">🤖 Telegram Bot</div>
+            <div class="form-row">
+              <div class="form-group"><label>Bot Token</label><input id="set_botToken" type="password" placeholder="Token dari @BotFather"/></div>
+              <div class="form-group"><label>Owner Chat ID</label><input id="set_ownerChatId" type="text" placeholder="ID Telegram kamu"/></div>
+            </div>
+            <div class="form-group"><label>Channel ID (untuk notifikasi publik)</label><input id="set_channelId" type="text" placeholder="@namakanal atau -100xxxxx"/></div>
+          </div>
+
+          <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+            <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:1rem;color:var(--muted)">💰 Harga & Deposit</div>
+            <div class="form-row">
+              <div class="form-group"><label>Markup Harga (%)</label><input id="set_markup" type="number" placeholder="Contoh: 10 (artinya +10%)" min="0" max="200"/></div>
+              <div class="form-group"><label>Minimal Deposit (Rp)</label><input id="set_minDeposit" type="number" placeholder="Contoh: 10000" min="1000"/></div>
+            </div>
+          </div>
+
+          <button class="btn btn-red" onclick="saveSettings()" style="width:100%;justify-content:center;padding:.7rem">💾 Simpan Semua Pengaturan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE PAGE -->
+    <div id="page-maintenance" style="display:none">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">🔧 Mode Maintenance</span></div>
+        <div class="panel-body">
+          <div id="maintMsg" class="form-msg"></div>
+          <div style="background:var(--bg3);border-radius:10px;padding:1.2rem;margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:600;margin-bottom:.2rem">Status Maintenance</div>
+              <div style="font-size:.82rem;color:var(--muted)" id="maintStatusText">Website berjalan normal</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="maintToggle" onchange="toggleMaint()"><span class="slider"></span></label>
+          </div>
+          <div class="form-group"><label>Pesan Maintenance</label><textarea id="maintMessage" placeholder="Website sedang dalam perbaikan. Silakan coba beberapa saat lagi."></textarea></div>
+          <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.9rem;font-size:.82rem;color:var(--yellow)">
+            ⚠️ Saat maintenance aktif: user biasa tidak bisa login dan akses website. Owner tetap bisa akses normal.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+let currentSettings={};
+let allUsers=[];
+
+async function init(){
+  const r=await fetch('/api/auth/me');
+  const d=await r.json();
+  if(!d.success||d.data.role!=='owner'){location.href='/';return;}
+  loadStats();
+  loadApiBalance();
+}
+
+// ========== PAGES ==========
+function showPage(name){
+  document.querySelectorAll('[id^="page-"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`page-${name}`).style.display='block';
+  const titles={stats:'Statistik',users:'Manajemen User',transactions:'Semua Transaksi',settings:'Pengaturan',maintenance:'Maintenance'};
+  document.getElementById('pageTitle').textContent=titles[name]||name;
+  event?.target?.closest('.nav-item')?.classList.add('active');
+  if(name==='stats')loadStats();
+  if(name==='users')loadUsers();
+  if(name==='transactions')loadAdminTx();
+  if(name==='settings')loadSettings();
+  if(name==='maintenance')loadMaintenance();
+}
+
+// ========== STATS ==========
+async function loadStats(){
+  const r=await fetch('/api/admin/stats');
+  const d=await r.json();
+  if(!d.success)return;
+  const s=d.data;
+  document.getElementById('statUsers').textContent=s.totalUsers;
+  document.getElementById('statDeposit').textContent='Rp '+s.totalDeposit.toLocaleString('id-ID');
+  document.getElementById('statOrders').textContent=s.totalOrders;
+  document.getElementById('statPending').textContent=s.pendingDeposit;
+  document.getElementById('statMarkup').textContent=s.markup+'%';
+  const mi=document.getElementById('maintIndicator');
+  mi.className='maintenance-indicator '+(s.maintenance?'on':'off');
+  mi.textContent=s.maintenance?'🔴 Maintenance ON':'🟢 Website Normal';
+  loadRecentTx();
+}
+
+async function loadRecentTx(){
+  const r=await fetch('/api/admin/transactions');
+  const d=await r.json();
+  if(!d.success)return;
+  const el=document.getElementById('recentTxAdmin');
+  const recent=d.data.slice(0,8);
+  if(!recent.length){el.innerHTML='<div class="empty">Belum ada transaksi</div>';return;}
+  el.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>User</th><th>Tipe</th><th>Detail</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${recent.map(renderAdminTxRow).join('')}</tbody></table></div>`;
+}
+
+async function loadApiBalance(){
+  try{
+    const r=await fetch('/api/admin/api-balance');
+    const d=await r.json();
+    document.getElementById('apiBalDisplay').textContent=d.success?'Rp '+(d.data.balance||0).toLocaleString('id-ID'):'Error';
+  }catch{document.getElementById('apiBalDisplay').textContent='N/A';}
+}
+
+// ========== USERS ==========
+async function loadUsers(){
+  const r=await fetch('/api/admin/users');
+  const d=await r.json();
+  if(!d.success)return;
+  allUsers=d.data;
+  const tb=document.getElementById('usersTable');
+  if(!allUsers.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">Belum ada user</td></tr>';return;}
+  tb.innerHTML=allUsers.map(u=>`<tr>
+    <td><div style="font-weight:600">${u.username}</div></td>
+    <td><span class="status-badge ${u.role==='owner'?'status-received':'status-pending'}">${u.role}</span></td>
+    <td style="font-family:'Syne',sans-serif;font-weight:600;color:var(--green)">Rp ${u.balance.toLocaleString('id-ID')}</td>
+    <td style="font-size:.75rem;color:var(--muted)">${new Date(u.createdAt).toLocaleDateString('id-ID')}</td>
+    <td><div style="display:flex;gap:.4rem">
+      <button class="btn btn-ghost btn-sm" onclick="selectUser('${u.id}','${u.username}')">✏️ Kelola</button>
+      ${u.role!=='owner'?`<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}','${u.username}')">🗑️</button>`:''}
+    </div></td>
+  </tr>`).join('');
+  // Fill balance user select
+  const sel=document.getElementById('balUserId');
+  sel.innerHTML='<option value="">-- Pilih User --</option>'+allUsers.filter(u=>u.role!=='owner').map(u=>`<option value="${u.id}">${u.username} (Saldo: Rp ${u.balance.toLocaleString('id-ID')})</option>`).join('');
+}
+
+function selectUser(id,name){
+  document.getElementById('balUserId').value=id;
+  document.getElementById('balAmount').focus();
+}
+
+async function manageBalance(type){
+  const userId=document.getElementById('balUserId').value;
+  const amount=parseInt(document.getElementById('balAmount').value);
+  const msgEl=document.getElementById('balMsg');
+  if(!userId){msgEl.className='form-msg err';msgEl.textContent='Pilih user terlebih dahulu.';return;}
+  if(!amount||amount<=0){msgEl.className='form-msg err';msgEl.textContent='Masukkan nominal yang valid.';return;}
+  const user=allUsers.find(u=>u.id===userId);
+  const action=type==='add'?'menambahkan':'mengurangi';
+  if(!confirm(`${type==='add'?'Tambah':'Kurangi'} saldo ${user?.username} sebesar Rp ${amount.toLocaleString('id-ID')}?`))return;
+  const r=await fetch('/api/admin/balance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId,amount,type})});
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent=d.error;return;}
+  msgEl.className='form-msg ok';
+  msgEl.textContent=`✅ Berhasil ${action} saldo ${user?.username}. Saldo baru: Rp ${d.data.balance.toLocaleString('id-ID')}`;
+  document.getElementById('balAmount').value='';
+  loadUsers();
+}
+
+async function deleteUser(id,name){
+  if(!confirm(`Hapus user "${name}"? Aksi ini tidak bisa dibatalkan.`))return;
+  const r=await fetch(`/api/admin/users/${id}`,{method:'DELETE'});
+  const d=await r.json();
+  if(d.success)loadUsers();
+  else alert('Gagal hapus user: '+d.error);
+}
+
+// ========== TRANSACTIONS ==========
+async function loadAdminTx(){
+  const r=await fetch('/api/admin/transactions');
+  const d=await r.json();
+  if(!d.success)return;
+  const tb=document.getElementById('adminTxTable');
+  if(!d.data.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">Belum ada transaksi</td></tr>';return;}
+  tb.innerHTML=d.data.map(renderAdminTxRow).join('');
+}
+
+function renderAdminTxRow(t){
+  const typeMap={order:'📱 Order',deposit:'💳 Deposit',manual_add:'➕ Add Saldo',manual_deduct:'➖ Deduct',refund:'🔄 Refund'};
+  const statusMap={
+    ACTIVE:'status-active',OTP_RECEIVED:'status-received',COMPLETED:'status-completed',
+    CANCELED:'status-canceled',EXPIRED:'status-canceled',pending:'status-pending',
+    completed:'status-received',manual_add:'status-received',manual_deduct:'status-canceled'
+  };
+  const statusLabel={ACTIVE:'Aktif',OTP_RECEIVED:'OTP Masuk',COMPLETED:'Selesai',CANCELED:'Batal',EXPIRED:'Expired',pending:'Pending',completed:'Berhasil',manual_add:'Berhasil',manual_deduct:'Berhasil'};
+  return `<tr>
+    <td style="font-size:.75rem;color:var(--muted);white-space:nowrap">${new Date(t.createdAt).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
+    <td style="font-weight:600">${t.username||'-'}</td>
+    <td><span style="font-size:.8rem">${typeMap[t.type]||t.type}</span></td>
+    <td style="font-size:.8rem;color:var(--muted)">${t.productName||t.phoneNumber||t.paymentMethod?.toUpperCase()||'-'}</td>
+    <td style="font-family:'Syne',sans-serif;font-weight:600">Rp ${t.amount.toLocaleString('id-ID')}</td>
+    <td><span class="status-badge ${statusMap[t.status]||'status-pending'}">${statusLabel[t.status]||t.status}</span></td>
+  </tr>`;
+}
+
+// ========== SETTINGS ==========
+async function loadSettings(){
+  const r=await fetch('/api/admin/settings');
+  const d=await r.json();
+  if(!d.success)return;
+  currentSettings=d.data;
+  const fields=['smscodeApiKey','pakasirSlug','pakasirApiKey','botToken','ownerChatId','channelId','markup','minDeposit'];
+  fields.forEach(k=>{
+    const el=document.getElementById(`set_${k}`);
+    if(el&&d.data[k]!==undefined)el.value=d.data[k];
+  });
+}
+
+async function saveSettings(){
+  const msgEl=document.getElementById('settingsMsg');
+  const fields=['smscodeApiKey','pakasirSlug','pakasirApiKey','botToken','ownerChatId','channelId','markup','minDeposit'];
+  const body={};
+  fields.forEach(k=>{
+    const el=document.getElementById(`set_${k}`);
+    if(el)body[k]=el.value;
+  });
+  const r=await fetch('/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent=d.error;return;}
+  msgEl.className='form-msg ok';msgEl.textContent='✅ Pengaturan berhasil disimpan!';
+  setTimeout(()=>{msgEl.className='form-msg';},3000);
+  loadApiBalance();
+}
+
+// ========== MAINTENANCE ==========
+async function loadMaintenance(){
+  const r=await fetch('/api/admin/settings');
+  const d=await r.json();
+  if(!d.success)return;
+  const tog=document.getElementById('maintToggle');
+  tog.checked=d.data.maintenance||false;
+  if(d.data.maintenanceMessage)document.getElementById('maintMessage').value=d.data.maintenanceMessage;
+  updateMaintUI(d.data.maintenance);
+}
+
+function updateMaintUI(on){
+  const el=document.getElementById('maintStatusText');
+  el.textContent=on?'🔴 Maintenance sedang AKTIF — user tidak bisa mengakses website':'🟢 Website berjalan normal';
+  el.style.color=on?'var(--red)':'var(--green)';
+  const mi=document.getElementById('maintIndicator');
+  mi.className='maintenance-indicator '+(on?'on':'off');
+  mi.textContent=on?'🔴 Maintenance ON':'🟢 Website Normal';
+}
+
+async function toggleMaint(){
+  const status=document.getElementById('maintToggle').checked;
+  const message=document.getElementById('maintMessage').value;
+  const msgEl=document.getElementById('maintMsg');
+  const r=await fetch('/api/admin/maintenance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,message})});
+  const d=await r.json();
+  if(!d.success){msgEl.className='form-msg err';msgEl.textContent=d.error;return;}
+  msgEl.className='form-msg ok';
+  msgEl.textContent=status?'✅ Maintenance diaktifkan.':'✅ Maintenance dimatikan.';
+  updateMaintUI(status);
+  setTimeout(()=>{msgEl.className='form-msg';},3000);
+}
+
+async function doLogout(){
+  await fetch('/api/auth/logout',{method:'POST'});
+  location.href='/';
+}
+
+init();
+</script>
+</body>
+</html>

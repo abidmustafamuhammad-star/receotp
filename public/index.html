@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RecéOTP — Nomor Virtual Murah & Cepat</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;
+  --red:#e63946;--red2:#c1121f;--red-glow:rgba(230,57,70,0.18);
+  --text:#f0f0f0;--muted:#888;--border:rgba(255,255,255,0.07);
+  --card:rgba(255,255,255,0.04);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;min-height:100vh}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");opacity:.4;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,8,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:-0.03em;color:var(--text)}
+.logo span{color:var(--red)}
+nav ul{list-style:none;display:flex;gap:2rem;align-items:center}
+nav ul a{color:var(--muted);text-decoration:none;font-size:.9rem;transition:color .2s}
+nav ul a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.2rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:500;cursor:pointer;transition:all .2s;text-decoration:none;border:none}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(230,57,70,.35)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2);background:var(--card)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:8rem 2rem 4rem;text-align:center;overflow:hidden}
+.hero-glow{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(230,57,70,0.12) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1rem;border:1px solid rgba(230,57,70,.3);border-radius:100px;font-size:.78rem;color:var(--red);margin-bottom:1.5rem;background:rgba(230,57,70,.06)}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(2.8rem,7vw,5rem);font-weight:800;line-height:1.05;letter-spacing:-0.04em;margin-bottom:1.2rem}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:480px;margin:0 auto 2.5rem;line-height:1.7;font-weight:300}
+.hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.hero-cta .btn{padding:.75rem 1.8rem;font-size:1rem}
+.hero-stats{display:flex;gap:3rem;justify-content:center;margin-top:4rem;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--text)}
+.stat-label{font-size:.8rem;color:var(--muted);margin-top:.2rem}
+
+/* GRID DECO */
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);pointer-events:none}
+
+/* FEATURES */
+section{position:relative;z-index:1;padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.section-label{font-size:.75rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:1rem}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;letter-spacing:-0.03em;margin-bottom:1rem}
+.section-sub{color:var(--muted);max-width:480px;line-height:1.7;font-weight:300}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:3rem}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.6rem;transition:all .3s;position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 0% 0%,var(--red-glow),transparent 60%);opacity:0;transition:opacity .3s}
+.feature-card:hover{border-color:rgba(230,57,70,.25);transform:translateY(-3px)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{font-size:1.8rem;margin-bottom:1rem}
+.feature-card h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.feature-card p{font-size:.875rem;color:var(--muted);line-height:1.6}
+
+/* TESTI */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:2.5rem}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.4rem}
+.testi-header{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.testi-avatar{width:36px;height:36px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;flex-shrink:0}
+.testi-name{font-size:.875rem;font-weight:500}
+.testi-stars{font-size:.75rem;color:#f59e0b}
+.testi-msg{font-size:.85rem;color:var(--muted);line-height:1.6;font-style:italic}
+.testi-date{font-size:.7rem;color:rgba(136,136,136,.5);margin-top:.5rem}
+.testi-empty{text-align:center;color:var(--muted);padding:3rem;font-size:.9rem}
+
+/* HOW */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;margin-top:3rem}
+.step{text-align:center}
+.step-num{width:48px;height:48px;border-radius:12px;background:var(--red-glow);border:1px solid rgba(230,57,70,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--red)}
+.step h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.4rem;font-size:.95rem}
+.step p{font-size:.83rem;color:var(--muted);line-height:1.6}
+
+/* CTA BOTTOM */
+.cta-bottom{text-align:center;padding:5rem 2rem;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.cta-bottom::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(230,57,70,.1),transparent 70%);pointer-events:none}
+.cta-bottom h2{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:1rem}
+.cta-bottom p{color:var(--muted);margin-bottom:2rem;font-weight:300}
+
+/* FOOTER */
+footer{padding:2rem;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:420px;position:relative}
+.modal h2{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:1.5rem}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:.3rem}
+.modal-close:hover{color:var(--text)}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;background:var(--bg3);border-radius:8px;padding:.25rem}
+.tab{flex:1;padding:.5rem;text-align:center;border-radius:6px;cursor:pointer;font-size:.875rem;font-weight:500;color:var(--muted);transition:all .2s;border:none;background:none}
+.tab.active{background:var(--red);color:#fff}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;font-weight:500;letter-spacing:.02em;text-transform:uppercase}
+.form-group input{width:100%;padding:.7rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.9rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus{border-color:rgba(230,57,70,.5)}
+.form-msg{font-size:.82rem;padding:.6rem 1rem;border-radius:6px;margin-bottom:1rem;display:none}
+.form-msg.err{background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.3);color:#ff6b6b;display:block}
+.form-msg.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:#4ade80;display:block}
+.maintenance-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:var(--red);color:#fff;text-align:center;padding:.5rem;font-size:.85rem;font-weight:500}
+
+@media(max-width:640px){nav ul{display:none}.hero-stats{gap:2rem}.hero-cta{flex-direction:column;align-items:center}}
+</style>
+</head>
+<body>
+
+<div class="maintenance-banner" id="maintBanner">🔧 Website sedang dalam maintenance</div>
+
+<nav>
+  <div class="logo">Recé<span>OTP</span></div>
+  <ul>
+    <li><a href="#fitur">Fitur</a></li>
+    <li><a href="#cara">Cara Pakai</a></li>
+    <li><a href="#testi">Testimoni</a></li>
+    <li><a href="#" class="btn btn-ghost" onclick="openModal()">Login</a></li>
+    <li><a href="#" class="btn btn-red" onclick="openModal('register')">Daftar Gratis</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div style="position:relative;z-index:1">
+    <div class="hero-badge">⚡ Nomor Virtual Instant · Provider smscode.gg</div>
+    <h1>Verifikasi SMS<br>Lebih <em>Mudah</em> &amp;<br><em>Lebih Murah</em></h1>
+    <p>Platform jual nomor virtual terpercaya. Dukung ratusan aplikasi, negara, proses instan, harga terjangkau.</p>
+    <div class="hero-cta">
+      <a href="#" class="btn btn-red" onclick="openModal('register')">Mulai Sekarang →</a>
+      <a href="#cara" class="btn btn-ghost">Cara Pakai</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Layanan Tersedia</div></div>
+      <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Negara</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Layanan Aktif</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="fitur">
+  <div class="section-label">Keunggulan</div>
+  <h2 class="section-title">Kenapa Pilih<br>RecéOTP?</h2>
+  <p class="section-sub">Semua yang kamu butuhkan untuk verifikasi SMS dalam satu platform.</p>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon">⚡</div><h3>Proses Instan</h3><p>Order nomor virtual dan terima OTP dalam hitungan detik tanpa antri.</p></div>
+    <div class="feature-card"><div class="feature-icon">💰</div><h3>Harga Bersaing</h3><p>Harga transparan tanpa biaya tersembunyi. Deposit mulai Rp 10.000.</p></div>
+    <div class="feature-card"><div class="feature-icon">🌏</div><h3>Multi Negara</h3><p>Pilih nomor dari puluhan negara sesuai kebutuhan verifikasi aplikasimu.</p></div>
+    <div class="feature-card"><div class="feature-icon">📱</div><h3>100+ Aplikasi</h3><p>Support WhatsApp, Telegram, Instagram, TikTok, dan ratusan platform lainnya.</p></div>
+    <div class="feature-card"><div class="feature-icon">💳</div><h3>Bayar Mudah</h3><p>Top up via QRIS atau Virtual Account bank — cepat, aman, langsung masuk.</p></div>
+    <div class="feature-card"><div class="feature-icon">🔒</div><h3>Refund Otomatis</h3><p>Order gagal? Saldo langsung dikembalikan otomatis tanpa ribet.</p></div>
+  </div>
+</section>
+
+<section id="cara" style="background:var(--bg2);max-width:100%;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label">Panduan</div>
+    <h2 class="section-title">Cara Pakai</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Daftar & Login</h3><p>Buat akun gratis dalam hitungan detik, tidak perlu verifikasi email.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Top Up Saldo</h3><p>Isi saldo via QRIS atau VA. Saldo masuk otomatis setelah pembayaran berhasil.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Pilih Nomor</h3><p>Pilih negara dan platform, lalu klik beli. Nomor virtual langsung aktif.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Terima OTP</h3><p>Masukkan nomor ke aplikasi, tunggu OTP masuk. Selesai!</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="testi">
+  <div class="section-label">Testimoni</div>
+  <h2 class="section-title">Kata Mereka</h2>
+  <p class="section-sub">Ribuan pengguna sudah mempercayai RecéOTP untuk kebutuhan verifikasi mereka.</p>
+  <div class="testi-grid" id="testiGrid">
+    <div class="testi-empty">Memuat testimoni...</div>
+  </div>
+</section>
+
+<div class="cta-bottom">
+  <h2>Siap Mulai?</h2>
+  <p>Daftar gratis sekarang dan dapatkan nomor virtual pertamamu.</p>
+  <a href="#" class="btn btn-red" onclick="openModal('register')" style="font-size:1rem;padding:.8rem 2rem">Daftar Sekarang →</a>
+</div>
+
+<footer>
+  <p><strong>RecéOTP</strong> · Platform Nomor Virtual Terpercaya · Provider: smscode.gg · Payment: Pakasir</p>
+  <p style="margin-top:.5rem">© 2024 RecéOTP. All rights reserved.</p>
+</footer>
+
+<!-- MODAL AUTH -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Masuk ke RecéOTP</h2>
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+      <button class="tab" id="tabRegister" onclick="switchTab('register')">Daftar</button>
+    </div>
+    <div id="formMsg" class="form-msg"></div>
+    <div id="loginForm">
+      <div class="form-group"><label>Username</label><input id="loginUser" type="text" placeholder="username kamu"/></div>
+      <div class="form-group"><label>Password</label><input id="loginPass" type="password" placeholder="••••••••"/></div>
+      <button class="btn btn-red" style="width:100%;justify-content:center;padding:.75rem" onclick="doLogin()">Masuk</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group"><label>Username</label><input id="regUser" type="text" placeholder="buat username unik"/></div>
+      <div class="form-group"><label>Password</label><input id="regPass" type="password" placeholder="min. 6 karakter"/></div>
+      <button class="btn btn-red" style="width:100%;justify-content:center;padding:.75rem" onclick="doRegister()">Buat Akun</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function checkStatus(){
+  try{
+    const r=await fetch('/api/auth/me');
+    const d=await r.json();
+    if(d.success){
+      if(d.data.role==='owner') location.href='/admin.html';
+      else location.href='/dashboard.html';
+    }
+  }catch(e){}
+  try{
+    const r=await fetch('/api/testimonials');
+    const d=await r.json();
+    if(d.success) renderTesti(d.data);
+  }catch(e){}
+  // Check maintenance
+  const s=readSettings();
+}
+
+async function readSettings(){
+  // just check if site is up
+}
+
+function renderTesti(list){
+  const g=document.getElementById('testiGrid');
+  if(!list.length){g.innerHTML='<div class="testi-empty">Belum ada testimoni. Jadilah yang pertama! ⭐</div>';return;}
+  g.innerHTML=list.map(t=>`
+    <div class="testi-card">
+      <div class="testi-header">
+        <div class="testi-avatar">${t.username[0].toUpperCase()}</div>
+        <div><div class="testi-name">${t.username}</div><div class="testi-stars">${'⭐'.repeat(t.rating)}</div></div>
+      </div>
+      <div class="testi-msg">"${t.message}"</div>
+      <div class="testi-date">${new Date(t.createdAt).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</div>
+    </div>
+  `).join('');
+}
+
+function openModal(tab='login'){
+  document.getElementById('authModal').classList.add('active');
+  switchTab(tab);
+}
+function closeModal(){document.getElementById('authModal').classList.remove('active');}
+function switchTab(t){
+  document.getElementById('loginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=t==='register'?'block':'none';
+  document.getElementById('tabLogin').classList.toggle('active',t==='login');
+  document.getElementById('tabRegister').classList.toggle('active',t==='register');
+  document.getElementById('formMsg').className='form-msg';
+}
+function showMsg(msg,type='err'){
+  const el=document.getElementById('formMsg');
+  el.textContent=msg;el.className=`form-msg ${type}`;
+}
+
+async function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(!u||!p){showMsg('Isi semua field.');return;}
+  const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  const d=await r.json();
+  if(!d.success){showMsg(d.error);return;}
+  showMsg('Login berhasil! Mengalihkan...','ok');
+  setTimeout(()=>{location.href=d.data.role==='owner'?'/admin.html':'/dashboard.html';},800);
+}
+
+async function doRegister(){
+  const u=document.getElementById('regUser').value.trim();
+  const p=document.getElementById('regPass').value;
+  if(!u||!p){showMsg('Isi semua field.');return;}
+  const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  const d=await r.json();
+  if(!d.success){showMsg(d.error);return;}
+  showMsg('Akun berhasil dibuat! Mengalihkan...','ok');
+  setTimeout(()=>{location.href=d.data.role==='owner'?'/admin.html':'/dashboard.html';},800);
+}
+
+document.getElementById('authModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+checkStatus();
+</script>
+</body>
+</html>
